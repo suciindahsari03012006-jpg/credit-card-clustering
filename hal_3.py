@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import joblib
 from pathlib import Path
 from sklearn.metrics import silhouette_score
+from sklearn.cluster import AgglomerativeClustering
 
 # ==========================================
 # MEMUAT DATA DAN MODEL
@@ -55,6 +56,18 @@ score = silhouette_score(
 jumlah_cluster = df["CLUSTER"].nunique()
 
 # ==========================================
+# PERBANDINGAN DUA ALGORITMA
+# ==========================================
+
+@st.cache_data
+def evaluasi_agglomerative(data):
+    model = AgglomerativeClustering(n_clusters=3)
+    labels = model.fit_predict(data)
+    return silhouette_score(data, labels)
+
+agg_score = evaluasi_agglomerative(X_scaled)
+
+# ==========================================
 # HASIL EVALUASI
 # ==========================================
 
@@ -93,6 +106,42 @@ st.info(
     "Berdasarkan hasil pengujian sebelumnya, "
     "jumlah cluster yang dipilih adalah K = 3."
 )
+
+st.divider()
+
+# ==========================================
+# PERBANDINGAN MODEL
+# ==========================================
+
+st.subheader("Perbandingan Dua Algoritma")
+
+perbandingan = pd.DataFrame({
+    "Algoritma": [
+        "K-Means",
+        "Agglomerative Clustering"
+    ],
+    "Silhouette Score": [
+        score,
+        agg_score
+    ]
+})
+
+st.dataframe(
+    perbandingan,
+    hide_index=True,
+    width="stretch"
+)
+
+if score > agg_score:
+    st.success(
+        f"K-Means dipilih sebagai model terbaik "
+        f"dengan Silhouette Score {score:.4f}."
+    )
+else:
+    st.success(
+        f"Agglomerative Clustering dipilih sebagai "
+        f"model terbaik dengan Silhouette Score {agg_score:.4f}."
+    )
 
 st.divider()
 
